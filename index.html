@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Valentin Game</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Courier New', monospace;
+  background:#0b0014;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  color:#fff;
+}
+
+.game-box{
+  background:#1a002b;
+  border:8px solid #00fff7;
+  box-shadow:0 0 0 6px #ff2fa2, 10px 10px 0 #000;
+  width:90%;
+  max-width:720px;
+  padding:30px;
+  text-align:center;
+  animation: pop 0.5s ease;
+}
+
+@keyframes pop{
+  from{ transform:scale(0.9); opacity:0 }
+  to{ transform:scale(1); opacity:1 }
+}
+
+h1,h2{
+  color:#ff7ac8;
+  text-shadow:0 0 6px #ff2fa2;
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink{
+  0%,100%{opacity:1}
+  50%{opacity:0.6}
+}
+
+.hidden{ display:none; }
+
+.button{
+  display:block;
+  width:80%;
+  margin:12px auto;
+  padding:14px;
+  font-size:16px;
+  background:#ff2fa2;
+  border:4px solid #00fff7;
+  color:white;
+  cursor:pointer;
+  box-shadow:0 0 10px #ff2fa2;
+}
+
+.button:hover{ background:#ff66c4; }
+
+.plano{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  margin-top:20px;
+}
+
+.room{
+  border:3px dashed #00fff7;
+  padding:20px;
+  cursor:pointer;
+  background:rgba(255,255,255,0.08);
+}
+
+.room.done{
+  background:rgba(0,255,247,0.25);
+  cursor:default;
+}
+
+/* IMPRESIÓN */
+@media print{
+  body{ background:white; color:black; }
+  .game-box{ border:none; box-shadow:none; }
+  .button{ display:none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_88c2a67f92.mp3">
+</audio>
+
+<audio id="click">
+  <source src="https://cdn.pixabay.com/audio/2022/03/10/audio_37cfa78cbb.mp3">
+</audio>
+
+<audio id="levelup">
+  <source src="https://cdn.pixabay.com/audio/2022/08/04/audio_2b1b5c0c3f.mp3">
+</audio>
+
+<div class="game-box">
+
+<!-- START -->
+<div id="start">
+  <h1>🕹️ VALENTIN GAME 💘</h1>
+  <p>Hola Arquitecta,<br>hoy tienes un Proyecto Especial</p>
+  <button class="button" onclick="startGame()">▶ START</button>
+</div>
+
+<!-- NIVEL 1 -->
+<div id="game" class="hidden">
+  <h2>NIVEL 1 · PLANOS 🏗️</h2>
+  <p>Todo lo hemos construido juntas</p>
+
+  <div class="plano">
+    <div class="room" onclick="openRoom(this,'Cimientos','Nuestra base es el amor y la confianza que construimos juntas.')">Cimientos</div>
+    <div class="room" onclick="openRoom(this,'Sala','Risas y momentos que ya son nuestros.')">Sala</div>
+    <div class="room" onclick="openRoom(this,'Dormitorio','Donde nuestro amor se volvió más real 💖')">Dormitorio</div>
+    <div class="room" onclick="openRoom(this,'Terraza','Soñando el futuro juntas.')">Terraza</div>
+  </div>
+</div>
+
+<!-- NIVEL 2 -->
+<div id="quiz" class="hidden">
+  <h2>NIVEL 2 · MEMORIA 🧠</h2>
+
+  <p>¿En dónde fue nuestro primer beso?</p>
+  <button class="button" onclick="wrong()">La sala</button>
+  <button class="button" onclick="correct()">El dormitorio 💞</button>
+  <button class="button" onclick="wrong()">La cocina</button>
+
+  <div id="q2" class="hidden">
+    <p>¿Cuántos días llevamos juntas?</p>
+    <button class="button" onclick="wrong()">1,000 días</button>
+    <button class="button" onclick="wrong()">1,500 días</button>
+    <button class="button" onclick="finalStep()">1,269 días 💘</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="hidden">
+  <h2>🏁 NIVEL FINAL 💖</h2>
+  <p>
+    Cliente: Yo<br>
+    Arquitecta: Tú<br>
+    Estado: Pendiente de aprobación
+  </p>
+
+  <p><strong>¿Quieres ser My Valentine?</strong></p>
+
+  <button class="button" onclick="yes()">Obvio sí 💞</button>
+  <button class="button" onclick="maybe()">Lo voy a pensar 🤔</button>
+  <button class="button" onclick="nope()">Guácala no 🙄</button>
+</div>
+
+<!-- NIVEL SECRETO -->
+<div id="secret" class="hidden">
+  <h2>✨ LEVEL UP · NIVEL SECRETO ✨</h2>
+  <p>
+    💖 Te amo mucho mi amor, por más Valentines Day juntas. 💖<br><br>
+    ¡Gracias por diseñar sonrisas en mi día a día!
+  </p>
+</div>
+
+</div>
+
+<script>
+let reviewed = 0;
+
+function play(id){ document.getElementById(id).play(); }
+
+function startGame(){
+  play("click");
+  document.getElementById("music").play();
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+}
+
+function openRoom(el,title,text){
+  play("click");
+  if(el.classList.contains("done")) return;
+  alert(title + ":\n\n" + text);
+  el.classList.add("done");
+  reviewed++;
+
+  if(reviewed === 4){
+    play("levelup");
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+  }
+}
+
+function wrong(){
+  play("click");
+  alert("¿En serio no te recuerdas? 😏\nDale Arquitecta, tienes otra oportunidad.");
+}
+
+function correct(){
+  play("levelup");
+  document.getElementById("q2").classList.remove("hidden");
+}
+
+function finalStep(){
+  play("levelup");
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("final").classList.remove("hidden");
+}
+
+function yes(){
+  play("levelup");
+  document.getElementById("final").classList.add("hidden");
+  document.getElementById("secret").classList.remove("hidden");
+}
+
+function maybe(){ alert("😌 El proyecto queda en revisión…"); }
+function nope(){ alert("🚫 Opción inválida 😂"); }
+</script>
+
+</body>
+</html>
